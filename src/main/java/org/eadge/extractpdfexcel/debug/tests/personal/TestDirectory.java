@@ -9,7 +9,8 @@ import java.util.List;
 
 public class TestDirectory {
     public static void main(String[] args) {
-        Collection<String> fileNameRec = getFileNameRec("/home/ronan-j/Documents/Campus");
+        String directory = args.length > 0 ? args[0] : "test/pdf";
+        Collection<String> fileNameRec = getFileNameRec(directory);
 
         ArrayList<String> pdf = new ArrayList<>();
         for (String s : fileNameRec) {

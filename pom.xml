@@ -6,7 +6,7 @@
 
     <groupId>org.eadge</groupId>
     <artifactId>extractpdfexcel</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <packaging>jar</packaging>
     <name>Extract-Pdf-Excel</name>
     <description>Extract data from pdf and convert to excel.</description>

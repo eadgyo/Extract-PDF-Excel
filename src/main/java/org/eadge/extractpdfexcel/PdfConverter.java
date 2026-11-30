@@ -327,31 +327,44 @@ public class PdfConverter {
         // Create Excel sheet
         HSSFSheet sheet = wb.createSheet(sheetName);
 
+        // HSSF (BIFF8 / .xls) supports at most 256 columns (0..255)
+        final int columnCount = Math.min(xclPage.numberOfColumns(), 256);
+        if (xclPage.numberOfColumns() > columnCount) {
+            System.err.println("Warning: sheet \"" + sheetName + "\" has " + xclPage.numberOfColumns() +
+                    " columns but .xls supports at most " + columnCount + ". Extra columns are skipped.");
+        }
+
         // Parse columns and lines
         for (int line = 0; line < xclPage.numberOfLines(); line++) {
             HSSFRow createdLine = sheet.createRow(line);
             if (lineFactor != 0)
                 createdLine.setHeight((short) (xclPage.getLineHeight(line) * 50));
-            for (int col = 0; col < xclPage.numberOfColumns(); col++) {
+            for (int col = 0; col < columnCount; col++) {
                 Block block = xclPage.getBlockAt(col, line);
 
                 // If there is a block at the given position
                 if (block != null) {
-                    // Create a new cell and add the block content in this new cell
-                    HSSFCell createdCell = createdLine.createCell(col);
-                    createdCell.setCellValue(block.getFormattedText());
+                    try {
+                        // Create a new cell and add the block content in this new cell
+                        HSSFCell createdCell = createdLine.createCell(col);
+                        createdCell.setCellValue(block.getFormattedText());
+                    } catch (IllegalArgumentException e) {
+                        // Cell out of the supported range or invalid value: skip it and keep going
+                        System.err.println("Warning: skipped cell (line " + line + ", column " + col +
+                                ") in sheet \"" + sheetName + "\": " + e.getMessage());
+                    }
                 }
             }
         }
 
         // Set the width of each lane
         if (columnFactor != 0) {
-            for (int col = 0; col < xclPage.numberOfColumns(); col++) {
+            for (int col = 0; col < columnCount; col++) {
                 sheet.setColumnWidth(col, (int) xclPage.getColumnWidth(col) * 20);
             }
         }
 
-        return null;
+        return sheet;
     }
 
     /**
