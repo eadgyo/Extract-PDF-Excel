@@ -3,24 +3,20 @@ package org.eadge.extractpdfexcel.debug.tests.personal;
 import org.eadge.extractpdfexcel.debug.display.FrameCreator;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class TestDirectory
-{
-    public static void main(String[] args) throws IOException
-    {
-        Collection<String> fileNameRec = getFileNameRec("/home/ronan-j/Documents/Campus");
+public class TestDirectory {
+    public static void main(String[] args) {
+        String directory = args.length > 0 ? args[0] : "test/pdf";
+        Collection<String> fileNameRec = getFileNameRec(directory);
 
         ArrayList<String> pdf = new ArrayList<>();
-        for (String s : fileNameRec)
-        {
+        for (String s : fileNameRec) {
             String extension = getExtension(s);
 
-            if (extension.equals("pdf"))
-            {
+            if (extension.equals("pdf")) {
                 pdf.add(s);
             }
         }
@@ -48,35 +44,30 @@ public class TestDirectory
 
     }
 
-    public static Collection<String> getFileNameRec(String directory)
-    {
-        List<String> files       = new ArrayList<>();
-        File         folder      = new File(directory);
-        File[]       listOfFiles = folder.listFiles();
+    public static Collection<String> getFileNameRec(String directory) {
+        List<String> files = new ArrayList<>();
+        File folder = new File(directory);
 
-        for (int i = 0; i < listOfFiles.length; i++)
-        {
-            if (listOfFiles[i].isFile())
-            {
-                files.add(listOfFiles[i].getAbsolutePath());
-            }
-            else if (listOfFiles[i].isDirectory())
-            {
-                Collection<String> fileNameRec = getFileNameRec(listOfFiles[i].getAbsolutePath());
+        File[] listOfFiles = folder.listFiles();
+        assert listOfFiles != null;
+
+        for (File listOfFile : listOfFiles) {
+            if (listOfFile.isFile()) {
+                files.add(listOfFile.getAbsolutePath());
+            } else if (listOfFile.isDirectory()) {
+                Collection<String> fileNameRec = getFileNameRec(listOfFile.getAbsolutePath());
                 files.addAll(fileNameRec);
             }
         }
         return files;
     }
 
-    public static String getExtension(String fileName)
-    {
+    public static String getExtension(String fileName) {
         String extension = "";
 
         int i = fileName.lastIndexOf('.');
-        if (i > 0)
-        {
-            extension = fileName.substring(i+1);
+        if (i > 0) {
+            extension = fileName.substring(i + 1);
         }
         return extension;
     }
